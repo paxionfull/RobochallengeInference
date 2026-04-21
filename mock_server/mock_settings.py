@@ -1,10 +1,11 @@
 # -*- coding: utf-8 -*-
 REALSENSE_DEVICE_IDS = None
 
-ROBOT_TAG = 'aloha'
-RECORD_DATA_DIR = '../20250919/pour_fries_into_plate/data/episode_001533'
+# ROBOT_TAG = 'aloha'
+# RECORD_DATA_DIR = '../20250919/pour_fries_into_plate/data/episode_001533'
 
-# ROBOT_TAG = 'arx5'
+ROBOT_TAG = 'arx5'
+RECORD_DATA_DIR = '/mnt/public/algm/datasets/Table30_uncompress/put_cup_on_coaster/data/episode_000000'
 # RECORD_DATA_DIR = '../20250919/arrange_paper_cups/data/episode_000772'
 
 # ROBOT_TAG = 'ur5'

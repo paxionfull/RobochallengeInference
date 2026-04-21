@@ -212,6 +212,12 @@ class MockRCRobotArx5(MockRCRobot):
         self.right_images = self.iter_mp4(f'{self.record_data_dir}/videos/global_realsense_rgb.mp4')
         self.high_images = self.iter_mp4(f'{self.record_data_dir}/videos/right_realsense_rgb.mp4')
 
+        # 状态缓冲区：存储当前帧和未来50帧
+        self.future_frames = 50
+        self.joint_buffer = []  # 存储未来50帧的joint状态
+        self.gripper_buffer = []  # 存储未来50帧的gripper状态
+        self.pose_buffer = []  # 存储未来50帧的pose状态
+
         self.joint = [0.0] * self.dof_num
         self.gripper = 0.0
         self.pose = [0.0] * self.pos_num
@@ -229,6 +235,27 @@ class MockRCRobotArx5(MockRCRobot):
         self.frame_left = next(self.left_images)
         self.frame_right = next(self.right_images)
         self.frame_high = next(self.high_images)
+
+        for _ in range(self.future_frames):
+            try:
+                future_state = next(self.states)
+                self.joint_buffer.append(future_state['joint_positions'].copy())
+                self.gripper_buffer.append(future_state['gripper_width'])
+                self.pose_buffer.append(future_state['end_effector_pose'].copy())
+            except StopIteration:
+                # 如果数据不够50帧，用最后一帧填充
+                if len(self.joint_buffer) > 0:
+                    last_joint = self.joint_buffer[-1]
+                    last_gripper = self.gripper_buffer[-1]
+                    last_pose = self.pose_buffer[-1]
+                    while len(self.joint_buffer) < self.future_frames + 1:
+                        self.joint_buffer.append(last_joint.copy())
+                        self.gripper_buffer.append(last_gripper)
+                        self.pose_buffer.append(last_pose.copy())
+                break
+
+    def left_get_pose_buffer(self):
+        return  [pose + [gripper] for pose, gripper in zip(self.pose_buffer, self.gripper_buffer)]
 
     def left_get_joint(self):
         return self.joint + [self.gripper]

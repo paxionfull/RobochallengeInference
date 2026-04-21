@@ -44,7 +44,8 @@ class FlaskWorker(Thread):
     def __init__(self, server_port, robot_alpha: MockRCRobot, dashboard_instance: 'RobotDashboard'):
         super().__init__()
         self.server_port = server_port
-        self.image_size = (224, 224)  # (w,h)
+        # self.image_size = (224, 224)  # (w,h)
+        self.image_size = (640, 480)  # (w,h)
         # image_type['left_hand','right_hand','high']
         self.action_type = None  # 'pos','joint','leftpos','rightpos','leftjoint','rightjoint'
         self.robot_alpha = robot_alpha
@@ -72,6 +73,7 @@ class FlaskWorker(Thread):
             return Response(pickle.dumps(state_data), media_type='application/octet-stream')
         ret_imgs = self.robot_alpha.get_imgs()
         images_dict = {}
+        action_groundtruth = None
         if resize_name == 'padding':
             resize_method = resize_with_pad_single
         else:
@@ -89,6 +91,7 @@ class FlaskWorker(Thread):
             if self.robot_alpha.left_get_enable():
                 if 'pos' in action_type:
                     action = self.robot_alpha.left_get_pose()
+                    action_groundtruth = self.robot_alpha.left_get_pose_buffer()
                 else:
                     action = self.robot_alpha.left_get_joint()
                 arm_state = "normal"
@@ -120,9 +123,10 @@ class FlaskWorker(Thread):
         state_data = {
             "images": images_dict,
             "action": action,
+            "action_groundtruth": action_groundtruth,
             "pending_actions": cmd_Q.qsize(),
             "timestamp": time.time(),
-            "state": arm_state
+            "state": arm_state,
         }
         return Response(content=pickle.dumps(state_data), media_type='application/octet-stream')
 
