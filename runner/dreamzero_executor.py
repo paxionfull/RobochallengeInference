@@ -37,6 +37,16 @@ TASK_INFO = {
         "exterior_image_1_left": "high",  # right
         "wrist_image_left": "left_hand",  # arm
         "dataset_names": "robochallenge/arx5",
+    },
+    "arrange_paper_cups": {
+        "task": "stack the four paper cups on top of the paper cup closest to the shelf one by one and place the stacked cups on the shelf",
+        "rot_type": "euler",
+        "robot_type": "ARX5",
+        "action_type": "leftpos",
+        "exterior_image_0_left": "right_hand",  # global
+        "exterior_image_1_left": "high",  # right
+        "wrist_image_left": "left_hand",  # arm
+        "dataset_names": "robochallenge/arx5",
     }
 }
 
@@ -96,7 +106,8 @@ def _prepare_batch(item_tmp, task_name, img_save_path, save_idx):
     item = {}
 
     item["prompt"] = TASK_INFO[task_name]["task"]
-    item["state"] = np.array(item_tmp["action"])
+    # item["state"] = np.array(item_tmp["action"])
+    item["state"] = np.asarray(item_tmp["action"], dtype=np.float32)
 
     img_keys = [
         "exterior_image_0_left",
